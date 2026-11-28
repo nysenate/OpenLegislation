@@ -7,8 +7,7 @@ import gov.nysenate.openleg.api.response.ListViewResponse;
 import gov.nysenate.openleg.common.dao.LimitOffset;
 import gov.nysenate.openleg.common.dao.PaginatedList;
 import gov.nysenate.openleg.config.OpenLegEnvironment;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.commons.lang3.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -29,8 +28,6 @@ public class JsonOpenlegDaoUtils {
     private final OpenLegEnvironment env;
     private final ObjectMapper objectMapper;
 
-    private static final Logger logger = LoggerFactory.getLogger(JsonOpenlegDaoUtils.class);
-
     @Autowired
     public JsonOpenlegDaoUtils(OpenLegEnvironment env, ObjectMapper objectMapper) {
         this.env = env;
@@ -39,7 +36,6 @@ public class JsonOpenlegDaoUtils {
 
     /**
      * Query a paginated OpenLeg API and parse the results.
-     *
      * The queried api must return a {@link ListViewResponse<T>}.
      *
      * @param viewClass {@link Class<T>} - view class for the objects being queried, used to deserialize json.
@@ -50,14 +46,14 @@ public class JsonOpenlegDaoUtils {
      */
     public <T extends ViewObject> PaginatedList<T> queryForViewObjects(Class<T> viewClass, String uriString, LimitOffset limitOffset) {
         try {
-            // Query for the json response
+            // Query for the JSON response
             URL url = buildUrlWithLimOff(uriString, limitOffset).build().toUri().toURL();
-            JsonNode responseNode = objectMapper.readTree(url);
+            JsonNode responseNode = objectMapper.readTree(url.openStream());
             JsonNode items = responseNode.path("result").path("items");
             if (!items.isArray()) {
-                throw new OpenlegJsonRetrievalEx("Error parsing json for " + url + " : 'result'->'items' is not an array");
+                throw new OpenlegJsonRetrievalEx("Error parsing json for " + uriString + " : 'result'->'items' is not an array");
             }
-            //
+
             List<T> viewList = new ArrayList<>(limitOffset.limit());
             for (Iterator<JsonNode> it = items.elements(); it.hasNext(); ) {
                 JsonNode itemNode = it.next();
@@ -66,12 +62,13 @@ public class JsonOpenlegDaoUtils {
             }
             JsonNode totalNode = responseNode.path("total");
             if (!totalNode.isInt()) {
-                throw new OpenlegJsonRetrievalEx("Error parsing json for " + url + " : 'total' is not an int");
+                throw new OpenlegJsonRetrievalEx("Error parsing json for " + uriString + " : 'total' is not an int");
             }
             int total = totalNode.intValue();
             return new PaginatedList<>(total, limitOffset, viewList);
         } catch (IOException e) {
-            throw new OpenlegJsonRetrievalEx("Error attempting to read JSON from openleg ref instance", e);
+            throw new OpenlegJsonRetrievalEx("Error attempting to read JSON from openleg ref instance: "
+                    + Strings.CS.replace(e.toString(), env.getOpenlegRefApiKey(), "<key>"));
         }
     }
 
@@ -86,20 +83,20 @@ public class JsonOpenlegDaoUtils {
     public <T extends ViewObject> T queryForViewObject(Class<T> viewClass, String uriString) {
         try {
             URL url = buildUrl(uriString).build().toUri().toURL();
-            JsonNode responseNode = objectMapper.readTree(url);
+            JsonNode responseNode = objectMapper.readTree(url.openStream());
             JsonNode objectNode = responseNode.path("result");
             if (!objectNode.isObject()) {
-                throw new OpenlegJsonRetrievalEx("Error parsing json for " + url + " : 'result' is not an object");
+                throw new OpenlegJsonRetrievalEx("Error parsing json for " + uriString + " : 'result' is not an object");
             }
             return objectMapper.treeToValue(objectNode, viewClass);
         } catch (IOException e) {
-            throw new OpenlegJsonRetrievalEx("Error attempting to read JSON from openleg ref instance", e);
+            throw new OpenlegJsonRetrievalEx("Error attempting to read JSON from openleg ref instance: "
+                    + Strings.CS.replace(e.toString(), env.getOpenlegRefApiKey(), "<key>"));
         }
     }
 
     /**
      * Generate a URL from the given uri string and {@link LimitOffset}.
-     *
      * The host and key are added from current {@link OpenLegEnvironment} variables.
      * The limit/offset params are added from the passed in {@link LimitOffset}
      *
