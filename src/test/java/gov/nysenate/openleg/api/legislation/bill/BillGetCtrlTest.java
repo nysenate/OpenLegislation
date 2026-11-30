@@ -3,9 +3,13 @@ package gov.nysenate.openleg.api.legislation.bill;
 import com.fasterxml.jackson.databind.JsonNode;
 import gov.nysenate.openleg.api.CollectionFullTestSupport;
 import gov.nysenate.openleg.common.dao.LimitOffset;
-import gov.nysenate.openleg.config.annotation.UnitTest;
 import gov.nysenate.openleg.legislation.SessionYear;
 import gov.nysenate.openleg.legislation.bill.BaseBillId;
+import gov.nysenate.openleg.legislation.bill.Bill;
+import gov.nysenate.openleg.legislation.bill.BillAmendment;
+import gov.nysenate.openleg.legislation.bill.BillText;
+import gov.nysenate.openleg.legislation.bill.Version;
+import gov.nysenate.openleg.legislation.bill.exception.BillNotFoundEx;
 import gov.nysenate.openleg.legislation.bill.dao.service.BillDataService;
 import gov.nysenate.openleg.search.SearchResult;
 import gov.nysenate.openleg.search.SearchResults;
@@ -13,7 +17,6 @@ import gov.nysenate.openleg.search.bill.BillSearchService;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.experimental.categories.Category;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -28,7 +31,6 @@ import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-@Category(UnitTest.class)
 public class BillGetCtrlTest {
     private static final String LISTING = "/api/3/bills/2025";
     private static final String SINGLE_BILL = "/api/3/bills/2025/S123";
@@ -146,6 +148,38 @@ public class BillGetCtrlTest {
         verify(billData).getBillInfo(billId);
         verifyNoMoreInteractions(billData);
         verifyNoInteractions(billSearch);
+    }
+
+    @Test
+    public void pdfIsServedForEveryAccept() throws Exception {
+        Bill bill = new Bill(billId);
+        BillAmendment amendment = new BillAmendment(billId, Version.ORIGINAL);
+        amendment.setBillText(new BillText("Bill text"));
+        bill.addAmendment(amendment);
+        when(billData.getBill(billId)).thenReturn(bill);
+        assertServesPdf(offMvc, SINGLE_BILL + ".pdf");
+    }
+
+    @Test
+    public void pdfErrorsAreJsonForEveryAccept() throws Exception {
+        BaseBillId missing = new BaseBillId("S99999", 2025);
+        when(billData.getBill(missing)).thenThrow(new BillNotFoundEx(missing));
+        assertJsonForEveryAccept(offMvc, "/api/3/bills/2025/S99999.pdf", 404);
+    }
+
+    @Test
+    public void jsonEndpointsIgnoreAccept() throws Exception {
+        when(billData.getBill(billId)).thenReturn(new Bill(billId));
+        assertJsonForEveryAccept(offMvc, LISTING, 200);
+        assertJsonForEveryAccept(offMvc, SINGLE_BILL, 200);
+    }
+
+    @Test
+    public void jsonEndpointErrorsIgnoreAccept() throws Exception {
+        BaseBillId missing = new BaseBillId("S99999", 2025);
+        when(billData.getBill(missing)).thenThrow(new BillNotFoundEx(missing));
+        assertJsonForEveryAccept(offMvc, "/api/3/bills/2025/S99999", 404);
+        assertJsonForEveryAccept(offMvc, LISTING + "?limit=5000", 400);
     }
 
     /* --- Internal --- */

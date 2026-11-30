@@ -3,7 +3,6 @@ package gov.nysenate.openleg.api.legislation.transcripts.hearing;
 import com.fasterxml.jackson.databind.JsonNode;
 import gov.nysenate.openleg.api.response.error.ErrorCode;
 import gov.nysenate.openleg.common.dao.LimitOffset;
-import gov.nysenate.openleg.config.annotation.UnitTest;
 import gov.nysenate.openleg.legislation.transcripts.hearing.Hearing;
 import gov.nysenate.openleg.legislation.transcripts.hearing.HearingId;
 import gov.nysenate.openleg.legislation.transcripts.hearing.HearingNotFoundEx;
@@ -13,11 +12,12 @@ import gov.nysenate.openleg.search.SearchResults;
 import gov.nysenate.openleg.search.transcripts.hearing.HearingSearchService;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.experimental.categories.Category;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Arrays;
@@ -31,7 +31,6 @@ import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-@Category(UnitTest.class)
 public class HearingGetCtrlTest {
     private static final List<String> LISTINGS = List.of("/api/3/hearings", "/api/3/hearings/2025");
     private static final List<String> SINGLE_HEARINGS = List.of("/api/3/hearings/1", "/api/3/hearings/hearing-file");
@@ -126,6 +125,36 @@ public class HearingGetCtrlTest {
             MvcResult result = perform(offMvc, listing);
             assertEquals(listing, 404, result.getResponse().getStatus());
             assertEquals(listing, ErrorCode.HEARING_NOT_FOUND.getCode(), json(result).get("errorCode").asInt());
+        }
+    }
+
+    @Test
+    public void pdfIsServedForEveryAccept() throws Exception {
+        String text = Files.readString(Path.of("src/test/resources/hearingTranscripts/1-30-20 Human Services Test.txt"));
+        Hearing hearing = new Hearing("hearing-file", text, "Hearing title", "Albany",
+                LocalDate.of(2020, 1, 30), LocalTime.of(10, 0), LocalTime.of(12, 0));
+        hearing.setId(hearingId);
+        hearing.setHosts(Set.of());
+        when(hearingData.getHearing(hearingId)).thenReturn(hearing);
+        when(hearingData.getHearing("hearing-file")).thenReturn(hearing);
+        for (String path : SINGLE_HEARINGS) {
+            assertServesPdf(offMvc, path + ".pdf");
+        }
+    }
+
+    @Test
+    public void pdfErrorsAreJsonForEveryAccept() throws Exception {
+        HearingId missing = new HearingId(9);
+        when(hearingData.getHearing(missing)).thenThrow(new HearingNotFoundEx(missing, null));
+        when(hearingData.getHearing("missing-file")).thenThrow(new HearingNotFoundEx("missing-file", null));
+        assertJsonForEveryAccept(offMvc, "/api/3/hearings/9.pdf", 404);
+        assertJsonForEveryAccept(offMvc, "/api/3/hearings/missing-file.pdf", 404);
+    }
+
+    @Test
+    public void jsonEndpointsIgnoreAccept() throws Exception {
+        for (String path : List.of(LISTINGS.get(0), LISTINGS.get(1), SINGLE_HEARINGS.get(0), SINGLE_HEARINGS.get(1))) {
+            assertJsonForEveryAccept(offMvc, path, 200);
         }
     }
 
