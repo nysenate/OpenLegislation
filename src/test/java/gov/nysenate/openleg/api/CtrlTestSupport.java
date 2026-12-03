@@ -2,8 +2,10 @@ package gov.nysenate.openleg.api;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.BooleanNode;
 import gov.nysenate.openleg.config.ApplicationConfig;
 import gov.nysenate.openleg.config.WebApplicationConfig;
+
 import jakarta.servlet.ServletContext;
 import org.apache.shiro.subject.Subject;
 import org.apache.shiro.util.ThreadContext;
@@ -91,8 +93,46 @@ public final class CtrlTestSupport {
         ThreadContext.bind(subject);
     }
 
+    /** Binds a Shiro subject that holds no role or permission, as an ordinary API caller does. */
+    public static void bindNoRolesSubject() {
+        ThreadContext.bind(mock(Subject.class));
+    }
+
     public static void unbindSubject() {
         ThreadContext.unbindSubject();
+    }
+
+    /** Asserts that a caller without the Senate site role gets invalid-parameter errors for disallowed limits. */
+    public static void assertRejectsDisallowedLimits(MockMvc mvc, String path) throws Exception {
+        Subject previous = ThreadContext.getSubject();
+        bindNoRolesSubject();
+        try {
+            for (String limit : List.of("0", "all", "1001")) {
+                MvcResult result = perform(mvc, path, "limit", limit);
+                String message = path + query("limit", limit);
+                assertEquals(message, 400, result.getResponse().getStatus());
+                assertContentType(message, MediaType.APPLICATION_JSON, result);
+                JsonNode body = json(result);
+                assertErrorResponse(message, body, 1);
+                assertEquals(message, "invalid-parameter", body.path("errorDataType").asText());
+                assertEquals(message, "limit", body.at("/errorData/parameterConstraint/name").asText());
+                assertEquals(message, "int", body.at("/errorData/parameterConstraint/type").asText());
+                assertEquals(message, limit, body.at("/errorData/receivedValue").asText());
+            }
+        } finally {
+            if (previous == null) {
+                unbindSubject();
+            } else {
+                ThreadContext.bind(previous);
+            }
+        }
+    }
+
+    /** The values of a field of each item of a list response, in order. */
+    public static List<String> itemFields(JsonNode body, String pointer) {
+        List<String> values = new ArrayList<>();
+        body.at("/result/items").forEach(item -> values.add(item.at(pointer).asText()));
+        return values;
     }
 
     /** Asserts that the request returns 200, and returns its body. */
@@ -157,16 +197,22 @@ public final class CtrlTestSupport {
 
     /**
      * Asserts that the request returns the status and an error response with the error code for every Accept
-     * header in {@link #ACCEPTS}, and returns the last response.
+     * header in {@link #ACCEPTS}, and returns all responses in that order for further assertions.
      */
-    public static MockHttpServletResponse assertErrorForEveryAccept(MockMvc mvc,
+    public static List<MockHttpServletResponse> assertErrorForEveryAccept(MockMvc mvc,
             Supplier<MockHttpServletRequestBuilder> request, int status, int errorCode) throws Exception {
-        MockHttpServletResponse response = null;
+        List<MockHttpServletResponse> responses = new ArrayList<>();
         for (MvcResult result : assertJsonStatusForEveryAccept(mvc, request, status)) {
-            assertEquals(message(result), errorCode, json(result).get("errorCode").asInt());
-            response = result.getResponse();
+            assertErrorResponse(message(result), json(result), errorCode);
+            responses.add(result.getResponse());
         }
-        return response;
+        return responses;
+    }
+
+    private static void assertErrorResponse(String message, JsonNode body, int errorCode) {
+        assertEquals(message, BooleanNode.FALSE, body.path("success"));
+        assertEquals(message, "error", body.path("responseType").asText());
+        assertEquals(message, errorCode, body.get("errorCode").asInt());
     }
 
     /**

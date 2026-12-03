@@ -45,8 +45,9 @@ public class ApiErrorResolverTest {
     @Test
     public void unknownPathUnderApiIsNoSuchEndpoint() throws Exception {
         for (String path : new String[]{API, API + "/nonexistent", API + "/items/20x5"}) {
-            JsonNode body = json(assertErrorForEveryAccept(mvc, () -> get(path), 404, 4));
-            assertEquals("No API endpoint matches this path", body.get("message").asText());
+            for (MockHttpServletResponse response : assertErrorForEveryAccept(mvc, () -> get(path), 404, 4)) {
+                assertEquals("No API endpoint matches this path", json(response).get("message").asText());
+            }
         }
     }
 
@@ -61,23 +62,25 @@ public class ApiErrorResolverTest {
     @Test
     public void unsupportedMethodUnderApiIsMethodNotAllowed() throws Exception {
         for (HttpMethod method : new HttpMethod[]{HttpMethod.POST, HttpMethod.PUT}) {
-            MockHttpServletResponse response =
-                    assertErrorForEveryAccept(mvc, () -> request(method, API + "/items/2025"), 405, 5);
-            JsonNode body = json(response);
-            assertEquals("This endpoint doesn't support the request's HTTP method", body.get("message").asText());
-            assertFalse(body.has("errorData"));
-            assertEquals("GET", response.getHeader("Allow"));
+            for (MockHttpServletResponse response :
+                    assertErrorForEveryAccept(mvc, () -> request(method, API + "/items/2025"), 405, 5)) {
+                JsonNode body = json(response);
+                assertEquals("This endpoint doesn't support the request's HTTP method", body.get("message").asText());
+                assertFalse(body.has("errorData"));
+                assertEquals("GET", response.getHeader("Allow"));
+            }
         }
     }
 
     @Test
     public void unsupportedRequestBodyUnderApiIsUnsupportedMediaType() throws Exception {
-        MockHttpServletResponse response = assertErrorForEveryAccept(mvc,
-                () -> post(API + "/items").contentType(MediaType.TEXT_PLAIN).content("text"), 415, 6);
-        JsonNode body = json(response);
-        assertEquals("The request body's Content-Type isn't supported", body.get("message").asText());
-        assertFalse(body.has("errorData"));
-        assertEquals("application/json", response.getHeader("Accept"));
+        for (MockHttpServletResponse response : assertErrorForEveryAccept(mvc,
+                () -> post(API + "/items").contentType(MediaType.TEXT_PLAIN).content("text"), 415, 6)) {
+            JsonNode body = json(response);
+            assertEquals("The request body's Content-Type isn't supported", body.get("message").asText());
+            assertFalse(body.has("errorData"));
+            assertEquals("application/json", response.getHeader("Accept"));
+        }
     }
 
     @Test

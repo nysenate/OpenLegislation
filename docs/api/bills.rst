@@ -406,6 +406,64 @@ Sort by increasing status action date::
 
 -------
 
+Get bill status types
+---------------------
+
+Lists the statuses a bill can have: 15 items, each with a ``name`` and a ``description``. The ``name`` is the
+``statusType`` that bill responses report.
+
+**Usage**
+
+List the bill status types::
+
+    GET /api/3/bills/status-types
+
+**Optional Params**
+
++----------------+------------------------------+--------------------------------------------------------+
+| Parameter      | Values                       | Description                                            |
++================+==============================+========================================================+
+| limit          | 1 - 1000                     | Number of results to return. Defaults to 100.          |
++----------------+------------------------------+--------------------------------------------------------+
+| offset         | >= 1                         | Result number to start from. Defaults to 1.            |
++----------------+------------------------------+--------------------------------------------------------+
+
+**Examples**
+
+List every bill status type::
+
+    GET /api/3/bills/status-types
+
+**Response**
+
+.. code-block:: javascript
+
+   {
+      "success": true,
+      "message": "",
+      "responseType": "bill-status-type list",
+      "total": 15,                         // Total status types
+      "offsetStart": 1,
+      "offsetEnd": 15,
+      "limit": 100,
+      "result": {
+        "items": [
+          {
+            "name": "INTRODUCED",          // The statusType in bill responses
+            "description": "Introduced"    // Readable name of the status
+          },
+          {
+            "name": "IN_ASSEMBLY_COMM",
+            "description": "In Assembly Committee"
+          },
+          ...
+        ],
+        "size": 15
+      }
+   }
+
+-------
+
 Search for bills
 ----------------
 

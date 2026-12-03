@@ -143,6 +143,24 @@ public class LawGetCtrlIT extends LawCtrlBaseIT {
     }
 
     @Test
+    public void getRepealedLawsPagesAfterDateFilterTest() {
+        loadTestData(true, ABC.name(), EHC.name());
+        loadTestData(false, TEST_UPDATE_FILES);
+        loadTestData(false, "20140926");
+        List<RepealedItem> inRange = getRepealedItems("2014-09-25", "2014-09-27");
+        assertEquals(6, inRange.size());
+
+        addParam("limit", "2");
+        addParam("offset", "3");
+        ListViewResponse<RepealedLawDocIdView> page = testCtrl.getRepealedLaws("2014-09-25", "2014-09-27", testRequest);
+        assertEquals(inRange.subList(2, 4), repealedItems(page));
+        assertEquals(6, page.getTotal());
+        assertEquals(3, page.getOffsetStart());
+        assertEquals(4, page.getOffsetEnd());
+        assertEquals(2, page.getLimit());
+    }
+
+    @Test
     public void getRepealedLawsTwoVersionsInOneTreeTest() {
         loadTestData(true, ABC.name());
         loadTestData(false, TEST_UPDATE_FILES);
@@ -175,7 +193,11 @@ public class LawGetCtrlIT extends LawCtrlBaseIT {
     private record RepealedItem(LocalDate repealedDate, String lawId, String locationId, LocalDate publishedDate) {}
 
     private List<RepealedItem> getRepealedItems(String from, String to) {
-        return testCtrl.getRepealedLaws(from, to, testRequest).getResult().getItems().stream()
+        return repealedItems(testCtrl.getRepealedLaws(from, to, testRequest));
+    }
+
+    private static List<RepealedItem> repealedItems(ListViewResponse<RepealedLawDocIdView> response) {
+        return response.getResult().getItems().stream()
                 .map(v -> new RepealedItem(v.getRepealedDate(), v.getLawId(), v.getLocationId(), v.getPublishedDate()))
                 .toList();
     }

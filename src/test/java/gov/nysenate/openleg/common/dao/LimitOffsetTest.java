@@ -66,6 +66,14 @@ public class LimitOffsetTest {
     }
 
     @Test
+    public void limitListWithoutLimitStartsAtOffset() {
+        List<Integer> list = ImmutableList.of(1, 2, 3, 4, 5);
+        assertEquals(List.of(3, 4, 5), LimitOffset.limitList(list, new LimitOffset(0, 3)));
+        assertEquals(List.of(5), LimitOffset.limitList(list, new LimitOffset(0, 5)));
+        assertEquals(List.of(), LimitOffset.limitList(list, new LimitOffset(0, 6)));
+    }
+
+    @Test
     public void testNext() {
         assertEquals(new LimitOffset(20, 21), new LimitOffset(20).next());
         assertEquals(new LimitOffset(0, Integer.MAX_VALUE), new LimitOffset(0, 10).next());

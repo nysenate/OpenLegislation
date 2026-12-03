@@ -77,16 +77,18 @@ public class SourceGetCtrl extends BaseCtrl {
      * Retrieve source fragments given a sobi file name.
      * Usage: (GET) /api/3/sources/{sobiFileName}
      * <p>
+     * Params: limit (int, default 100), offset (int) - Pagination
+     * <p>
      * Expected Output: List of SourceFileView containing the fragments
      */
     @RequestMapping("/{sourceFileName:.+}")
     public BaseResponse getSourceFile(@PathVariable String sourceFileName, WebRequest request) {
-        LimitOffset limOff = getLimitOffset(request, 10);
-        List<SourceFileView> fragList = legDataFragmentDao.getLegDataFragments(sourceFileName, SortOrder.ASC).stream()
+        LimitOffset limOff = getLimitOffset(request, 100);
+        List<LegDataFragment> fragments = legDataFragmentDao.getLegDataFragments(sourceFileName, SortOrder.ASC);
+        return ListViewResponse.of(LimitOffset.limitList(fragments, limOff).stream()
                 .map(sf -> new SourceFileView(sf.getType().name(), sf.getFragmentId(),
                         sf.getPublishedDateTime(), sf.getText()))
-                .toList();
-        return ListViewResponse.of(fragList, fragList.size(), limOff);
+                .toList(), fragments.size(), limOff);
     }
 
     /**

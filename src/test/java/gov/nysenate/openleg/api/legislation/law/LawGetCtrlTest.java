@@ -1,21 +1,26 @@
 package gov.nysenate.openleg.api.legislation.law;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.google.common.collect.Range;
+import gov.nysenate.openleg.legislation.law.RepealedLawDocId;
 import gov.nysenate.openleg.legislation.law.dao.LawDataService;
 import gov.nysenate.openleg.legislation.law.dao.LawTreeNotFoundEx;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static gov.nysenate.openleg.api.CtrlTestSupport.*;
 import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-/** Request parameter handling of the repealed laws endpoint. */
+/** Request parameter handling and paging of the repealed laws endpoint. */
 public class LawGetCtrlTest {
     private static final String REPEALED = "/api/3/laws/repealed";
 
@@ -27,6 +32,11 @@ public class LawGetCtrlTest {
         lawData = mock(LawDataService.class);
         when(lawData.getRepealedLawDocs(any())).thenReturn(List.of());
         mvc = mockMvc(new LawGetCtrl(lawData));
+    }
+
+    @After
+    public void tearDown() {
+        unbindSubject();
     }
 
     /** The controller declares no media type, so a text/html client used to get a 500 for this 404. */
@@ -87,6 +97,57 @@ public class LawGetCtrlTest {
     public void retiredParamDoesNotQueryLaws() throws Exception {
         perform(mvc, REPEALED, "fromDateTime", "2015-01-01");
         verifyNoInteractions(lawData);
+    }
+
+    @Test
+    public void repealedPageKeepsServiceOrder() throws Exception {
+        when(lawData.getRepealedLawDocs(any())).thenReturn(repealed(10));
+        JsonNode body = ok(mvc, REPEALED, "limit", "2", "offset", "5");
+        assertPage(body, 10, 5, 6);
+        assertEquals(2, body.get("limit").asInt());
+        assertEquals(List.of("5", "6"), itemFields(body, "/locationId"));
+    }
+
+    @Test
+    public void repealedDefaultsToThousand() throws Exception {
+        when(lawData.getRepealedLawDocs(any())).thenReturn(repealed(1001));
+        JsonNode body = ok(mvc, REPEALED);
+        assertPage(body, 1001, 1, 1000);
+        assertEquals(1000, body.get("limit").asInt());
+        assertEquals(IntStream.rangeClosed(1, 1000).mapToObj(String::valueOf).toList(), itemFields(body, "/locationId"));
+    }
+
+    @Test
+    public void repealedTotalIsDateFilteredCount() throws Exception {
+        LocalDate from = LocalDate.of(2026, 5, 22);
+        LocalDate to = LocalDate.of(2026, 6, 1);
+        when(lawData.getRepealedLawDocs(Range.closedOpen(from, to))).thenReturn(repealed(3));
+        JsonNode body = ok(mvc, REPEALED, "fromDate", from.toString(), "toDate", to.toString(), "limit", "2");
+        assertPage(body, 3, 1, 2);
+        assertEquals(List.of("1", "2"), itemFields(body, "/locationId"));
+    }
+
+    @Test
+    public void unlimitedRepealedStartsAtOffset() throws Exception {
+        bindAllRolesSubject();
+        when(lawData.getRepealedLawDocs(any())).thenReturn(repealed(10));
+        JsonNode body = ok(mvc, REPEALED, "limit", "all", "offset", "5");
+        assertPage(body, 10, 5, 10);
+        assertEquals(0, body.get("limit").asInt());
+        assertEquals(List.of("5", "6", "7", "8", "9", "10"), itemFields(body, "/locationId"));
+    }
+
+    @Test
+    public void repealedRejectsDisallowedLimits() throws Exception {
+        assertRejectsDisallowedLimits(mvc, REPEALED);
+    }
+
+    /** Repeals of ABC1 to ABC{count}, one a day, in the order the service returns them. */
+    private static List<RepealedLawDocId> repealed(int count) {
+        LocalDate first = LocalDate.of(2020, 1, 1);
+        return IntStream.rangeClosed(1, count)
+                .mapToObj(i -> new RepealedLawDocId("ABC" + i, first, first.plusDays(i)))
+                .toList();
     }
 
     private void assertInvalid(String expectedParam, String... params) throws Exception {

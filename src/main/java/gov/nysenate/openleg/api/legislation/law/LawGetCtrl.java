@@ -25,8 +25,6 @@ import java.util.List;
 import java.util.Optional;
 
 import static gov.nysenate.openleg.api.BaseCtrl.BASE_API_PATH;
-import static java.util.stream.Collectors.collectingAndThen;
-import static java.util.stream.Collectors.toList;
 
 @RestController
 @RequestMapping(value = BASE_API_PATH + "/laws", method = RequestMethod.GET)
@@ -129,6 +127,7 @@ public class LawGetCtrl extends BaseCtrl {
      *
      * Gets the latest version of each law document whose repeal LBDC published on a date in the given range,
      * oldest repealed date first, then by law id and location id in code-point order.
+     * Pages with limit (default 1000) and offset.
      *
      * Usage:
      * (GET) /api/3/laws/repealed
@@ -155,10 +154,11 @@ public class LawGetCtrl extends BaseCtrl {
         } else {
             dateRange = to.map(Range::lessThan).orElse(Range.all());
         }
+        LimitOffset limOff = getLimitOffset(request, 1000);
         List<RepealedLawDocId> repealedLawDocs = lawDataService.getRepealedLawDocs(dateRange);
-        return repealedLawDocs.stream()
-                .map(RepealedLawDocIdView::new)
-                .collect(collectingAndThen(toList(), ListViewResponse::of));
+        return ListViewResponse.of(
+                LimitOffset.limitList(repealedLawDocs, limOff).stream().map(RepealedLawDocIdView::new).toList(),
+                repealedLawDocs.size(), limOff);
     }
 
     /** An empty value counts as omitted. */
