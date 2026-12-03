@@ -127,7 +127,8 @@ public class LawGetCtrl extends BaseCtrl {
      * Repealed Law API
      * ----------------
      *
-     * Gets the latest version of each law document whose repeal LBDC published on a date in the given range.
+     * Gets the latest version of each law document whose repeal LBDC published on a date in the given range,
+     * oldest repealed date first, then by law id and location id in code-point order.
      *
      * Usage:
      * (GET) /api/3/laws/repealed

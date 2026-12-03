@@ -48,7 +48,8 @@ public interface LawDataDao
      * Get the latest version of each law document whose repeal was published on a date in the given range.
      *
      * @param dateRange Range<LocalDate> - Range of repeal published dates; either bound may be open or absent
-     * @return {@link List<RepealedLawDocId>}
+     * @return {@link List<RepealedLawDocId>} - Oldest repealed date first, then by document id in code-point
+     *                                          order (law id, then location id)
      */
     List<RepealedLawDocId> getRepealedLaws(Range<LocalDate> dateRange);
 

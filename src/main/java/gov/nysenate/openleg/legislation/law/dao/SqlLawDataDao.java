@@ -22,7 +22,6 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -64,6 +63,7 @@ public class SqlLawDataDao extends SqlBaseDao implements LawDataDao {
         return lawTree;
     }
 
+    /** {@inheritDoc} */
     @Override
     public List<RepealedLawDocId> getRepealedLaws(Range<LocalDate> dateRange) {
         LocalDate firstDate = DateUtils.startOfDateRange(dateRange);
@@ -71,14 +71,8 @@ public class SqlLawDataDao extends SqlBaseDao implements LawDataDao {
         ImmutableParams params = ImmutableParams.from(new MapSqlParameterSource()
                 .addValue("firstDate", toDate(firstDate))
                 .addValue("lastDate", toDate(lastDate)));
-
-        final String sql = SqlLawDataQuery.SELECT_REPEALED_LAWS.getSql(schema());
-        // We only want the results with the maximum publish date.
-        var docIdMap = new MaxValueMap<String, RepealedLawDocId>(Comparator.comparing(
-                RepealedLawDocId::getPublishedDate));
-        jdbcNamed.query(sql, params, repealedLawDocIdRowMapper)
-                .forEach(id -> docIdMap.put(id.getDocumentId(), id));
-        return docIdMap.values();
+        return jdbcNamed.query(SqlLawDataQuery.SELECT_REPEALED_LAWS.getSql(schema()), params,
+                repealedLawDocIdRowMapper);
     }
 
     /** {@inheritDoc} */

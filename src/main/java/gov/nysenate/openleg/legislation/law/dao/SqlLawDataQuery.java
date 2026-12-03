@@ -114,10 +114,17 @@ public enum SqlLawDataQuery implements BasicSqlQuery
     ),
 
     SELECT_REPEALED_LAWS(
-        "SELECT doc_id AS document_id, published_date, repealed_date\n" +
-        "FROM ${schema}." + SqlTable.LAW_TREE + "\n" +
-        "WHERE repealed_date IS NOT NULL" +
-        "  AND repealed_date BETWEEN :firstDate AND :lastDate"
+        // The latest tree row of each document, taking the newest document version if a tree has two.
+        // COLLATE "C" orders document ids by code point.
+        "SELECT document_id, published_date, repealed_date\n" +
+        "FROM (\n" +
+        "  SELECT DISTINCT ON (doc_id) doc_id AS document_id, published_date, repealed_date\n" +
+        "  FROM ${schema}." + SqlTable.LAW_TREE + "\n" +
+        "  WHERE repealed_date IS NOT NULL\n" +
+        "    AND repealed_date BETWEEN :firstDate AND :lastDate\n" +
+        "  ORDER BY doc_id, published_date DESC, doc_published_date DESC\n" +
+        ") latest\n" +
+        "ORDER BY repealed_date, document_id COLLATE \"C\""
     ),
     INSERT_LAW_TREE(
         "INSERT INTO ${schema}." + SqlTable.LAW_TREE + "\n" +
