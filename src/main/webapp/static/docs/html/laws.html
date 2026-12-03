@@ -659,13 +659,25 @@ processed the repeal, and not the official repeal date.</p>
 <td><p>Include repeals published before this date. Repeals published on toDate
 are not included. Default: no limit.</p></td>
 </tr>
+<tr class="row-even"><td><p>limit</p></td>
+<td><p>1 - 1000</p></td>
+<td><p>Number of results to return. Defaults to 1000.</p></td>
+</tr>
+<tr class="row-odd"><td><p>offset</p></td>
+<td><p>&gt;= 1</p></td>
+<td><p>Result number to start from. Defaults to 1.</p></td>
+</tr>
 </tbody>
 </table>
-<p>Both take a date such as <code class="docutils literal notranslate"><span class="pre">2026-05-22</span></code>, not a date and time. As with every range in the API, the range includes
-<code class="docutils literal notranslate"><span class="pre">fromDate</span></code> and excludes <code class="docutils literal notranslate"><span class="pre">toDate</span></code> (see <a class="reference internal" href="conventions.html#api-dates"><span class="std std-ref">Dates and times</span></a>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">fromDate</span></code> and <code class="docutils literal notranslate"><span class="pre">toDate</span></code> take a date such as <code class="docutils literal notranslate"><span class="pre">2026-05-22</span></code>, not a date and time. As with every range in the API,
+the range includes <code class="docutils literal notranslate"><span class="pre">fromDate</span></code> and excludes <code class="docutils literal notranslate"><span class="pre">toDate</span></code> (see <a class="reference internal" href="conventions.html#api-dates"><span class="std std-ref">Dates and times</span></a>).</p>
 <p><strong>Examples</strong></p>
 <p>Laws whose repeal was published in 2025:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>GET /api/3/laws/repealed?fromDate=2025-01-01&amp;toDate=2026-01-01
+</pre></div>
+</div>
+<p>The second page of 100 repealed laws:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>GET /api/3/laws/repealed?limit=100&amp;offset=101
 </pre></div>
 </div>
 </section>

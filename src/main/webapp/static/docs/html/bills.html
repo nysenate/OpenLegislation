@@ -53,6 +53,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#get-a-single-bill">Get a single bill</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#get-pdf-of-bill-text">Get PDF of bill text</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#get-a-list-of-bills">Get a list of bills</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#get-bill-status-types">Get bill status types</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#search-for-bills">Search for bills</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#get-bill-updates">Get bill updates</a></li>
 </ul>
@@ -508,6 +509,67 @@ bills. Multiple formats can be requested.</p>
 <span class="w">   </span><span class="s2">"result"</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">     </span><span class="s2">"items"</span><span class="o">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}],</span><span class="w">                </span><span class="c1">// Array of bill summaries, or bill IDs if idsOnly=true</span>
 <span class="w">     </span><span class="s2">"size"</span><span class="o">:</span><span class="w"> </span><span class="mf">50</span>
+<span class="w">   </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="get-bill-status-types">
+<h2>Get bill status types<a class="headerlink" href="#get-bill-status-types" title="Link to this heading"></a></h2>
+<p>Lists the statuses a bill can have: 15 items, each with a <code class="docutils literal notranslate"><span class="pre">name</span></code> and a <code class="docutils literal notranslate"><span class="pre">description</span></code>. The <code class="docutils literal notranslate"><span class="pre">name</span></code> is the
+<code class="docutils literal notranslate"><span class="pre">statusType</span></code> that bill responses report.</p>
+<p><strong>Usage</strong></p>
+<p>List the bill status types:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">GET</span> <span class="o">/</span><span class="n">api</span><span class="o">/</span><span class="mi">3</span><span class="o">/</span><span class="n">bills</span><span class="o">/</span><span class="n">status</span><span class="o">-</span><span class="n">types</span>
+</pre></div>
+</div>
+<p><strong>Optional Params</strong></p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Values</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>limit</p></td>
+<td><p>1 - 1000</p></td>
+<td><p>Number of results to return. Defaults to 100.</p></td>
+</tr>
+<tr class="row-odd"><td><p>offset</p></td>
+<td><p>&gt;= 1</p></td>
+<td><p>Result number to start from. Defaults to 1.</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Examples</strong></p>
+<p>List every bill status type:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">GET</span> <span class="o">/</span><span class="n">api</span><span class="o">/</span><span class="mi">3</span><span class="o">/</span><span class="n">bills</span><span class="o">/</span><span class="n">status</span><span class="o">-</span><span class="n">types</span>
+</pre></div>
+</div>
+<p><strong>Response</strong></p>
+<div class="highlight-javascript notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">   </span><span class="s2">"success"</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">   </span><span class="s2">"message"</span><span class="o">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span>
+<span class="w">   </span><span class="s2">"responseType"</span><span class="o">:</span><span class="w"> </span><span class="s2">"bill-status-type list"</span><span class="p">,</span>
+<span class="w">   </span><span class="s2">"total"</span><span class="o">:</span><span class="w"> </span><span class="mf">15</span><span class="p">,</span><span class="w">                         </span><span class="c1">// Total status types</span>
+<span class="w">   </span><span class="s2">"offsetStart"</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span>
+<span class="w">   </span><span class="s2">"offsetEnd"</span><span class="o">:</span><span class="w"> </span><span class="mf">15</span><span class="p">,</span>
+<span class="w">   </span><span class="s2">"limit"</span><span class="o">:</span><span class="w"> </span><span class="mf">100</span><span class="p">,</span>
+<span class="w">   </span><span class="s2">"result"</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">     </span><span class="s2">"items"</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">       </span><span class="p">{</span>
+<span class="w">         </span><span class="s2">"name"</span><span class="o">:</span><span class="w"> </span><span class="s2">"INTRODUCED"</span><span class="p">,</span><span class="w">          </span><span class="c1">// The statusType in bill responses</span>
+<span class="w">         </span><span class="s2">"description"</span><span class="o">:</span><span class="w"> </span><span class="s2">"Introduced"</span><span class="w">    </span><span class="c1">// Readable name of the status</span>
+<span class="w">       </span><span class="p">},</span>
+<span class="w">       </span><span class="p">{</span>
+<span class="w">         </span><span class="s2">"name"</span><span class="o">:</span><span class="w"> </span><span class="s2">"IN_ASSEMBLY_COMM"</span><span class="p">,</span>
+<span class="w">         </span><span class="s2">"description"</span><span class="o">:</span><span class="w"> </span><span class="s2">"In Assembly Committee"</span>
+<span class="w">       </span><span class="p">},</span>
+<span class="w">       </span><span class="p">...</span>
+<span class="w">     </span><span class="p">],</span>
+<span class="w">     </span><span class="s2">"size"</span><span class="o">:</span><span class="w"> </span><span class="mf">15</span>
 <span class="w">   </span><span class="p">}</span>
 <span class="p">}</span>
 </pre></div>
