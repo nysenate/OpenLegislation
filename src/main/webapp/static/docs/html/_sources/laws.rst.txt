@@ -513,6 +513,8 @@ Gets a list of law documents that have been repealed, optionally restricted to a
 to the date LBDC published the repeal, which each result returns as ``repealedDate``. That is not the date OpenLeg
 processed the repeal, and not the official repeal date.
 
+Results are ordered by ``repealedDate``, oldest first, then by ``lawId`` and ``locationId``.
+
 **Usage**
 
 List of laws whose repeal was published in the given date range::

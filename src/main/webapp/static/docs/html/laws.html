@@ -635,6 +635,7 @@ Default 50.</p></td>
 <p>Gets a list of law documents that have been repealed, optionally restricted to a range of dates. The range applies
 to the date LBDC published the repeal, which each result returns as <code class="docutils literal notranslate"><span class="pre">repealedDate</span></code>. That is not the date OpenLeg
 processed the repeal, and not the official repeal date.</p>
+<p>Results are ordered by <code class="docutils literal notranslate"><span class="pre">repealedDate</span></code>, oldest first, then by <code class="docutils literal notranslate"><span class="pre">lawId</span></code> and <code class="docutils literal notranslate"><span class="pre">locationId</span></code>.</p>
 <p><strong>Usage</strong></p>
 <p>List of laws whose repeal was published in the given date range:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">GET</span> <span class="o">/</span><span class="n">api</span><span class="o">/</span><span class="mi">3</span><span class="o">/</span><span class="n">laws</span><span class="o">/</span><span class="n">repealed</span>
