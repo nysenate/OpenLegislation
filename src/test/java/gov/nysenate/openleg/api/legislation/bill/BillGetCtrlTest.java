@@ -7,6 +7,7 @@ import gov.nysenate.openleg.legislation.SessionYear;
 import gov.nysenate.openleg.legislation.bill.BaseBillId;
 import gov.nysenate.openleg.legislation.bill.Bill;
 import gov.nysenate.openleg.legislation.bill.BillAmendment;
+import gov.nysenate.openleg.legislation.bill.BillStatusType;
 import gov.nysenate.openleg.legislation.bill.BillText;
 import gov.nysenate.openleg.legislation.bill.Version;
 import gov.nysenate.openleg.legislation.bill.exception.BillNotFoundEx;
@@ -21,6 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -34,6 +36,9 @@ import static org.mockito.Mockito.*;
 public class BillGetCtrlTest {
     private static final String LISTING = "/api/3/bills/2025";
     private static final String SINGLE_BILL = "/api/3/bills/2025/S123";
+    private static final String STATUS_TYPES = "/api/3/bills/status-types";
+    private static final List<String> STATUS_TYPE_NAMES =
+            Arrays.stream(BillStatusType.values()).map(Enum::name).toList();
 
     private final BaseBillId billId = new BaseBillId("S123", 2025);
     private BillDataService billData;
@@ -180,6 +185,29 @@ public class BillGetCtrlTest {
         when(billData.getBill(missing)).thenThrow(new BillNotFoundEx(missing));
         assertJsonForEveryAccept(offMvc, "/api/3/bills/2025/S99999", 404);
         assertJsonForEveryAccept(offMvc, LISTING + "?limit=5000", 400);
+    }
+
+    /* --- Status types --- */
+
+    @Test
+    public void statusTypesPageKeepsEnumOrder() throws Exception {
+        JsonNode body = ok(offMvc, STATUS_TYPES, "limit", "2", "offset", "14");
+        assertPage(body, 15, 14, 15);
+        assertEquals(2, body.get("limit").asInt());
+        assertEquals(STATUS_TYPE_NAMES.subList(13, 15), itemFields(body, "/name"));
+    }
+
+    @Test
+    public void statusTypesDefaultToHundred() throws Exception {
+        JsonNode body = ok(offMvc, STATUS_TYPES);
+        assertPage(body, 15, 1, 15);
+        assertEquals(100, body.get("limit").asInt());
+        assertEquals(STATUS_TYPE_NAMES, itemFields(body, "/name"));
+    }
+
+    @Test
+    public void statusTypesRejectDisallowedLimits() throws Exception {
+        assertRejectsDisallowedLimits(offMvc, STATUS_TYPES);
     }
 
     /* --- Internal --- */

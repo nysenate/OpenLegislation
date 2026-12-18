@@ -28,7 +28,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.WebRequest;
 
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -213,9 +212,11 @@ public class BillGetCtrl extends BaseCtrl {
     }
 
     @RequestMapping(value = "/status-types")
-    public BaseResponse getBillStatusTypes() {
-        return ListViewResponse.of(Arrays.stream(BillStatusType.values())
-                .map(BillStatusTypeView::new).toList());
+    public BaseResponse getBillStatusTypes(WebRequest request) {
+        LimitOffset limOff = getLimitOffset(request, 100);
+        List<BillStatusType> statusTypes = List.of(BillStatusType.values());
+        return ListViewResponse.of(LimitOffset.limitList(statusTypes, limOff).stream()
+                .map(BillStatusTypeView::new).toList(), statusTypes.size(), limOff);
     }
 
 

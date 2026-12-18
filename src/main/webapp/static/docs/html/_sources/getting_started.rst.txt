@@ -10,6 +10,12 @@ API Usage
 
 To register and obtain an API key, visit our main page `here <https://legislation.nysenate.gov>`_.
 
+**Using the data**
+
+You can use the API's data for any purpose, including commercial purposes. Because we republish it from official
+sources, such as the New York State Legislative Bill Drafting Commission, it isn't an official source itself. Using it
+doesn't mean the New York State Senate endorses you or your project.
+
 **Making requests**
 
 All endpoints are under ``https://legislation.nysenate.gov/api/3``. To make an API request using your key, set the

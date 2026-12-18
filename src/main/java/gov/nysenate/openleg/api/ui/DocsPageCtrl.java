@@ -13,7 +13,7 @@ import java.io.IOException;
 @Controller
 @RequestMapping("/")
 public class DocsPageCtrl {
-    @RequestMapping("docs")
+    @RequestMapping({"docs", "docs/", "static/docs/html", "static/docs/html/"})
     public BaseResponse docs(WebRequest request, HttpServletResponse response) {
         try {
             response.sendRedirect(request.getContextPath() + "/static/docs/html/index.html");

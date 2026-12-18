@@ -87,10 +87,11 @@ public class BaseCtrlTest {
     /** The same 415 error response as on an endpoint whose mapping declares what it consumes. */
     @Test
     public void unsupportedRequestBodyUnderApiIsUnsupportedMediaType() throws Exception {
-        MockHttpServletResponse response = assertErrorForEveryAccept(mockMvc(new NotAcceptableCtrl()),
-                () -> post(API + "/json-request").contentType(MediaType.TEXT_PLAIN).content("text"), 415, 6);
-        assertFalse(json(response).has("errorData"));
-        assertNotNull(response.getHeader("Accept"));
+        for (MockHttpServletResponse response : assertErrorForEveryAccept(mockMvc(new NotAcceptableCtrl()),
+                () -> post(API + "/json-request").contentType(MediaType.TEXT_PLAIN).content("text"), 415, 6)) {
+            assertFalse(json(response).has("errorData"));
+            assertNotNull(response.getHeader("Accept"));
+        }
     }
 
     @Test

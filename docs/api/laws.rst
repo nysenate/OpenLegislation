@@ -513,6 +513,8 @@ Gets a list of law documents that have been repealed, optionally restricted to a
 to the date LBDC published the repeal, which each result returns as ``repealedDate``. That is not the date OpenLeg
 processed the repeal, and not the official repeal date.
 
+Results are ordered by ``repealedDate``, oldest first, then by ``lawId`` and ``locationId``.
+
 **Usage**
 
 List of laws whose repeal was published in the given date range::
@@ -529,15 +531,23 @@ List of laws whose repeal was published in the given date range::
 | toDate    | ISO 8601 date        | Include repeals published before this date. Repeals published on toDate |
 |           |                      | are not included. Default: no limit.                                    |
 +-----------+----------------------+-------------------------------------------------------------------------+
+| limit     | 1 - 1000             | Number of results to return. Defaults to 1000.                          |
++-----------+----------------------+-------------------------------------------------------------------------+
+| offset    | >= 1                 | Result number to start from. Defaults to 1.                             |
++-----------+----------------------+-------------------------------------------------------------------------+
 
-Both take a date such as ``2026-05-22``, not a date and time. As with every range in the API, the range includes
-``fromDate`` and excludes ``toDate`` (see :ref:`api-dates`).
+``fromDate`` and ``toDate`` take a date such as ``2026-05-22``, not a date and time. As with every range in the API,
+the range includes ``fromDate`` and excludes ``toDate`` (see :ref:`api-dates`).
 
 **Examples**
 
 Laws whose repeal was published in 2025::
 
     GET /api/3/laws/repealed?fromDate=2025-01-01&toDate=2026-01-01
+
+The second page of 100 repealed laws::
+
+    GET /api/3/laws/repealed?limit=100&offset=101
 
 Get a law pdf
 ------------------------

@@ -1,0 +1,30 @@
+# Open Legislation API
+
+> Public REST JSON API from the New York State Senate providing near-real-time access to New York State bills, resolutions, laws, committee agendas, Senate floor calendars, committees, members, and floor and public hearing transcripts.
+
+- Base URL: `https://legislation.nysenate.gov/api/3`
+- Authentication: pass your free API key as `?key=YOUR_API_KEY` (sign up at https://legislation.nysenate.gov/).
+- Rate limits: 10 requests/second and at most 4 concurrent requests per key (HTTP 429 with `Retry-After` and `errorCode: 703`); no daily quota.
+- Data use: free for any purpose, including commercial use; republished from official sources (not an official source itself).
+- Human-readable HTML documentation: https://legislation.nysenate.gov/static/docs/html/index.html (the links below point directly to plain-text reStructuredText sources; replace `_sources/<page>.rst.txt` with `<page>.html` for HTML).
+
+## Guides and Conventions
+
+- [Open Legislation API Overview](https://legislation.nysenate.gov/static/docs/html/_sources/index.rst.txt): Overview of the Open Legislation REST API and table of contents.
+- [Getting Started](https://legislation.nysenate.gov/static/docs/html/_sources/getting_started.rst.txt): Obtaining an API key, commercial data use terms, making requests, rate and concurrency limits, and legislative terminology.
+- [API Conventions](https://legislation.nysenate.gov/static/docs/html/_sources/conventions.rst.txt): Shared rules for every endpoint: base URL, authentication, response envelope, paging, dates/time zones, session years, sorting, booleans, and error codes.
+- [API Migration Notes](https://legislation.nysenate.gov/static/docs/html/_sources/migration.rst.txt): Migration guide for the removed full-item options (`full`, `fullBill`, `fullTextFormat`, `detail`) on listing, search, and update endpoints.
+- [Keeping Up with Changes](https://legislation.nysenate.gov/static/docs/html/_sources/keeping_up.rst.txt): How to perform an initial load and poll the update APIs to keep a local copy of Open Legislation data in sync.
+
+## API Reference
+
+- [Bills and Resolutions API](https://legislation.nysenate.gov/static/docs/html/_sources/bills.rst.txt): Retrieve, list, search, diff, and download PDFs for NY State bills and resolutions, plus bill update feeds and status types.
+- [Senate Calendar API](https://legislation.nysenate.gov/static/docs/html/_sources/calendars.rst.txt): Retrieve, list, search, and poll updates for Senate floor calendars, supplemental calendars, and active lists.
+- [Senate Agenda API](https://legislation.nysenate.gov/static/docs/html/_sources/agendas.rst.txt): Retrieve, list, search, and poll updates for weekly Senate committee meeting agendas and bill votes.
+- [Senate Committee API](https://legislation.nysenate.gov/static/docs/html/_sources/committees.rst.txt): Retrieve current and historical Senate committee versions, membership rosters, and meeting details.
+- [NYS Laws API](https://legislation.nysenate.gov/static/docs/html/_sources/laws.rst.txt): List NY State law chapters, retrieve law trees and section text (including historical snapshots and repealed laws), search laws, and poll updates.
+- [Senate Floor Transcripts API](https://legislation.nysenate.gov/static/docs/html/_sources/transcripts_floor.rst.txt): Retrieve, list, search, download PDFs, and poll updates for Senate session floor transcripts.
+- [Hearing Transcripts API](https://legislation.nysenate.gov/static/docs/html/_sources/transcripts_ph.rst.txt): Retrieve, list, search, download PDFs, and poll updates for Senate public hearing transcripts.
+- [Senate Members API](https://legislation.nysenate.gov/static/docs/html/_sources/members.rst.txt): Retrieve, list, and search New York State Senate and Assembly members by session year.
+- [Aggregate Updates API](https://legislation.nysenate.gov/static/docs/html/_sources/agg_updates.rst.txt): Poll a single combined feed of processed or published updates across bills, agendas, calendars, and laws.
+- [Search APIs](https://legislation.nysenate.gov/static/docs/html/_sources/search_api.rst.txt): Elasticsearch query-string syntax, field paths, sorting, and highlighting shared across resource search endpoints.

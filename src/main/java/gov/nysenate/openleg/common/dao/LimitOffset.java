@@ -29,26 +29,22 @@ public record LimitOffset(int limit, int offsetStart) {
     /* --- Methods --- */
 
     /**
-     * If the 'limitOffset' is valid, return a new sub-list according to the given 'limitOffset'.
+     * Returns the page of the list that the 'limitOffset' describes: up to 'limit' items starting at 'offsetStart',
+     * or every item from 'offsetStart' on when there is no limit.
      *
      * @param list   List<T> - The original list.
-     * @param limitOffset LimitOffset - The limit/offset to trim the list to.
+     * @param limitOffset LimitOffset - The limit/offset to trim the list to; null returns the list unchanged.
      * @return List<T> - The trimmed list.
      */
     public static <T> List<T> limitList(List<T> list, LimitOffset limitOffset) {
-        if (limitOffset == null || !limitOffset.hasLimit()) {
-            // If limit data is not provided, return the list unchanged.
-            // A limit = 0 means no limit should be applied.
+        if (limitOffset == null) {
             return list;
         }
         if (limitOffset.offsetStart() > list.size()) {
-            // If offset is beyond the size of the list, return an empty list.
             return new ArrayList<>();
         }
-
         int start = limitOffset.offsetStart() - 1;
-        int end = start + limitOffset.limit();
-        end = Math.min(end, list.size());
+        int end = limitOffset.hasLimit() ? Math.min(start + limitOffset.limit(), list.size()) : list.size();
         return new ArrayList<>(list.subList(start, end));
     }
 

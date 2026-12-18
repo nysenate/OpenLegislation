@@ -195,13 +195,14 @@
     <junit.version>4.13.2</junit.version>
     <log4j.version>2.26.1</log4j.version>
     <mockito.version>4.6.1</mockito.version>
+    <objenesis.version>3.6</objenesis.version>
     <opentelemetry.version>1.67.0</opentelemetry.version>
     <pdfbox.version>2.0.26</pdfbox.version>
-    <postgres-jdbc.version>42.7.14</postgres-jdbc.version>
-    <shiro.version>3.0.1</shiro.version>
+    <postgres-jdbc.version>42.7.15</postgres-jdbc.version>
+    <shiro.version>3.0.2</shiro.version>
     <slf4j.version>2.0.18</slf4j.version>
-    <spring.version>7.0.10</spring.version>
-    <tomcat.version>11.0.27</tomcat.version>
+    <spring.version>7.0.11</spring.version>
+    <tomcat.version>11.0.29</tomcat.version>
 
     <!-- Surefire and failsafe write each test class's output to <package>.<Class>-output.txt
          in their reports folder, not the console. -->
@@ -234,6 +235,11 @@
         <groupId>org.bouncycastle</groupId>
         <artifactId>bcprov-jdk18on</artifactId>
         <version>${bouncycastle.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.objenesis</groupId>
+        <artifactId>objenesis</artifactId>
+        <version>${objenesis.version}</version>
       </dependency>
       <dependency>
         <groupId>io.opentelemetry</groupId>

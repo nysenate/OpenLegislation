@@ -70,7 +70,7 @@ public class WebApplicationConfig implements WebMvcConfigurer {
                 .addResourceLocations(resourceLocation + "dist/")
                 .setCacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable());
 
-        for (String filename : List.of(resourceLocation + "**", "/robots.txt", "/favicon.ico", "/apple-touch-icon.png",
+        for (String filename : List.of(resourceLocation + "**", "/robots.txt", "/llms.txt", "/favicon.ico", "/apple-touch-icon.png",
                 "/apple-touch-icon-precomposed.png", "/apple-touch-icon-120x120-precomposed.png",
                 "/apple-touch-icon-152x152-precomposed.png", "/.well-known/gpc.json")) {
             logger.info("Registering resource path {} under {}", filename, resourceLocation);
